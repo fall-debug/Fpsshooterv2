@@ -1,0 +1,333 @@
+-- CASPERLAB // FPS SHOOTER MOD V2 (FULL BODY VISIBLE)
+-- Full Body + Dynamic Crosshair + Walk Bobbing + Minimize UI
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local CoreGui = game:GetService("CoreGui")
+
+local LocalPlayer = Players.LocalPlayer
+local Camera = workspace.CurrentCamera
+
+if CoreGui:FindFirstChild("CasperFPSShooterV2") then
+    CoreGui.CasperFPSShooterV2:Destroy()
+end
+
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "CasperFPSShooterV2"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.IgnoreGuiInset = true
+ScreenGui.Parent = CoreGui
+
+-- ==========================================
+-- 1. DYNAMIC FPS CROSSHAIR (TENGAH LAYAR)
+-- ==========================================
+local CrosshairHolder = Instance.new("Frame")
+CrosshairHolder.Name = "Crosshair"
+CrosshairHolder.Size = UDim2.new(0, 40, 0, 40)
+CrosshairHolder.Position = UDim2.new(0.5, -20, 0.5, -20)
+CrosshairHolder.BackgroundTransparency = 1
+CrosshairHolder.Visible = false
+CrosshairHolder.Parent = ScreenGui
+
+local CenterDot = Instance.new("Frame")
+CenterDot.Size = UDim2.new(0, 3, 0, 3)
+CenterDot.Position = UDim2.new(0.5, -1.5, 0.5, -1.5)
+CenterDot.BackgroundColor3 = Color3.fromRGB(235, 45, 55)
+CenterDot.BorderSizePixel = 0
+CenterDot.Parent = CrosshairHolder
+
+local function makeLine(name)
+    local line = Instance.new("Frame")
+    line.Name = name
+    line.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+    line.BorderSizePixel = 0
+    line.Parent = CrosshairHolder
+    return line
+end
+
+local TopLine = makeLine("Top")
+TopLine.Size = UDim2.new(0, 2, 0, 7)
+
+local BotLine = makeLine("Bot")
+BotLine.Size = UDim2.new(0, 2, 0, 7)
+
+local LeftLine = makeLine("Left")
+LeftLine.Size = UDim2.new(0, 7, 0, 2)
+
+local RightLine = makeLine("Right")
+RightLine.Size = UDim2.new(0, 7, 0, 2)
+
+-- ==========================================
+-- 2. CONTROL PANEL UI V2 (#CASPERLAB)
+-- ==========================================
+local MainFrame = Instance.new("Frame")
+MainFrame.Size = UDim2.new(0, 215, 0, 125)
+MainFrame.Position = UDim2.new(0.22, 0, 0.65, 0)
+MainFrame.BackgroundColor3 = Color3.fromRGB(18, 18, 22)
+MainFrame.BorderSizePixel = 0
+MainFrame.Active = true
+MainFrame.Draggable = true
+MainFrame.ClipsDescendants = true
+MainFrame.Parent = ScreenGui
+
+local Corner = Instance.new("UICorner")
+Corner.CornerRadius = UDim.new(0, 10)
+Corner.Parent = MainFrame
+
+local Stroke = Instance.new("UIStroke")
+Stroke.Color = Color3.fromRGB(235, 45, 55)
+Stroke.Thickness = 1.5
+Stroke.Parent = MainFrame
+
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, -60, 0, 28)
+Title.Position = UDim2.new(0, 10, 0, 2)
+Title.BackgroundTransparency = 1
+Title.Font = Enum.Font.GothamBold
+Title.Text = "FPS V2 // #CASPERLAB"
+Title.TextColor3 = Color3.fromRGB(240, 240, 245)
+Title.TextSize = 11
+Title.TextXAlignment = Enum.TextXAlignment.Left
+Title.Parent = MainFrame
+
+-- Tombol Minimize (-)
+local MinBtn = Instance.new("TextButton")
+MinBtn.Size = UDim2.new(0, 22, 0, 22)
+MinBtn.Position = UDim2.new(1, -52, 0, 4)
+MinBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 36)
+MinBtn.Font = Enum.Font.GothamBold
+MinBtn.Text = "-"
+MinBtn.TextColor3 = Color3.fromRGB(220, 220, 225)
+MinBtn.TextSize = 13
+MinBtn.Parent = MainFrame
+
+local MinCorner = Instance.new("UICorner")
+MinCorner.CornerRadius = UDim.new(0, 6)
+MinCorner.Parent = MinBtn
+
+-- Tombol Close (X)
+local CloseBtn = Instance.new("TextButton")
+CloseBtn.Size = UDim2.new(0, 22, 0, 22)
+CloseBtn.Position = UDim2.new(1, -26, 0, 4)
+CloseBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 36)
+CloseBtn.Font = Enum.Font.GothamBold
+CloseBtn.Text = "X"
+CloseBtn.TextColor3 = Color3.fromRGB(235, 45, 55)
+CloseBtn.TextSize = 11
+CloseBtn.Parent = MainFrame
+
+local CloseCorner = Instance.new("UICorner")
+CloseCorner.CornerRadius = UDim.new(0, 6)
+CloseCorner.Parent = CloseBtn
+
+local FPSBtn = Instance.new("TextButton")
+FPSBtn.Size = UDim2.new(1, -20, 0, 34)
+FPSBtn.Position = UDim2.new(0, 10, 0, 36)
+FPSBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 36)
+FPSBtn.Font = Enum.Font.GothamBold
+FPSBtn.Text = "FPS BODY MODE: OFF"
+FPSBtn.TextColor3 = Color3.fromRGB(220, 220, 225)
+FPSBtn.TextSize = 11
+FPSBtn.Parent = MainFrame
+
+local FPSCorner = Instance.new("UICorner")
+FPSCorner.CornerRadius = UDim.new(0, 8)
+FPSCorner.Parent = FPSBtn
+
+local MinusBtn = Instance.new("TextButton")
+MinusBtn.Size = UDim2.new(0, 40, 0, 32)
+MinusBtn.Position = UDim2.new(0, 10, 0, 80)
+MinusBtn.BackgroundColor3 = Color3.fromRGB(28, 28, 34)
+MinusBtn.Font = Enum.Font.GothamBold
+MinusBtn.Text = "-"
+MinusBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+MinusBtn.TextSize = 16
+MinusBtn.Parent = MainFrame
+
+local MinusCorner = Instance.new("UICorner")
+MinusCorner.CornerRadius = UDim.new(0, 8)
+MinusCorner.Parent = MinusBtn
+
+local FovLabel = Instance.new("TextLabel")
+FovLabel.Size = UDim2.new(1, -110, 0, 32)
+FovLabel.Position = UDim2.new(0, 55, 0, 80)
+FovLabel.BackgroundColor3 = Color3.fromRGB(24, 24, 28)
+FovLabel.Font = Enum.Font.GothamSemibold
+FovLabel.Text = "FOV: 85"
+FovLabel.TextColor3 = Color3.fromRGB(200, 200, 210)
+FovLabel.TextSize = 12
+FovLabel.Parent = MainFrame
+
+local FovCorner = Instance.new("UICorner")
+FovCorner.CornerRadius = UDim.new(0, 8)
+FovCorner.Parent = FovLabel
+
+local PlusBtn = Instance.new("TextButton")
+PlusBtn.Size = UDim2.new(0, 40, 0, 32)
+PlusBtn.Position = UDim2.new(1, -50, 0, 80)
+PlusBtn.BackgroundColor3 = Color3.fromRGB(28, 28, 34)
+PlusBtn.Font = Enum.Font.GothamBold
+PlusBtn.Text = "+"
+PlusBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+PlusBtn.TextSize = 16
+PlusBtn.Parent = MainFrame
+
+local PlusCorner = Instance.new("UICorner")
+PlusCorner.CornerRadius = UDim.new(0, 8)
+PlusCorner.Parent = PlusBtn
+
+-- ==========================================
+-- 3. LOGIKA FULL BODY FPS + SWAY + BOBBING
+-- ==========================================
+local fpsEnabled = false
+local isMinimized = false
+local targetFov = 85
+local defaultFov = Camera.FieldOfView
+local defaultMinZoom = LocalPlayer.CameraMinZoomDistance
+local defaultMaxZoom = LocalPlayer.CameraMaxZoomDistance
+local fpsConn
+local bobTimer = 0
+local lastCamLook = Camera.CFrame.LookVector
+local swayOffset = Vector3.zero
+
+local function isHeadAccessory(acc)
+    if not acc or not acc:IsA("Accessory") then return false end
+    local handle = acc:FindFirstChild("Handle")
+    if handle then
+        local weld = handle:FindFirstChildWhichIsA("Weld") or handle:FindFirstChildWhichIsA("Motor6D")
+        if weld and ((weld.Part0 and weld.Part0.Name == "Head") or (weld.Part1 and weld.Part1.Name == "Head")) then
+            return true
+        end
+    end
+    local t = acc.AccessoryType
+    return t == Enum.AccessoryType.Hat or t == Enum.AccessoryType.Hair or t == Enum.AccessoryType.Face or t == Enum.AccessoryType.Eyebrow or t == Enum.AccessoryType.Eyelash
+end
+
+local function setFullBodyExceptHead(char, active)
+    if not char then return end
+    for _, item in ipairs(char:GetChildren()) do
+        if item:IsA("BasePart") then
+            if not active then
+                item.LocalTransparencyModifier = 0
+            else
+                -- Sembunyikan kepala saja; biarkan Torso, Tangan, dan Kaki kelihatan semua
+                item.LocalTransparencyModifier = (item.Name == "Head") and 1 or 0
+            end
+        elseif item:IsA("Accessory") then
+            local hideAcc = active and isHeadAccessory(item)
+            for _, part in ipairs(item:GetDescendants()) do
+                if part:IsA("BasePart") then
+                    part.LocalTransparencyModifier = hideAcc and 1 or 0
+                end
+            end
+        elseif item:IsA("Tool") then
+            for _, part in ipairs(item:GetDescendants()) do
+                if part:IsA("BasePart") then
+                    part.LocalTransparencyModifier = 0
+                end
+            end
+        end
+    end
+    local head = char:FindFirstChild("Head")
+    if head then
+        for _, decal in ipairs(head:GetDescendants()) do
+            if decal:IsA("Decal") then
+                decal.Transparency = active and 1 or 0
+            end
+        end
+    end
+end
+
+local function disableFPS()
+    fpsEnabled = false
+    FPSBtn.Text = "FPS BODY MODE: OFF"
+    FPSBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 36)
+    CrosshairHolder.Visible = false
+    if fpsConn then fpsConn:Disconnect() fpsConn = nil end
+
+    LocalPlayer.CameraMode = Enum.CameraMode.Classic
+    LocalPlayer.CameraMinZoomDistance = defaultMinZoom
+    LocalPlayer.CameraMaxZoomDistance = defaultMaxZoom
+    Camera.FieldOfView = defaultFov
+
+    local char = LocalPlayer.Character
+    local hum = char and char:FindFirstChildOfClass("Humanoid")
+    if hum then hum.CameraOffset = Vector3.zero end
+    setFullBodyExceptHead(char, false)
+end
+
+local function enableFPS()
+    fpsEnabled = true
+    FPSBtn.Text = "FPS BODY MODE: ON"
+    FPSBtn.BackgroundColor3 = Color3.fromRGB(235, 45, 55)
+    CrosshairHolder.Visible = true
+    lastCamLook = Camera.CFrame.LookVector
+
+    fpsConn = RunService.RenderStepped:Connect(function(dt)
+        if not fpsEnabled then return end
+        local char = LocalPlayer.Character
+        local hum = char and char:FindFirstChildOfClass("Humanoid")
+        local hrp = char and char:FindFirstChild("HumanoidRootPart")
+        if not char or not hum or not hrp then return end
+
+        LocalPlayer.CameraMode = Enum.CameraMode.LockFirstPerson
+        Camera.FieldOfView = targetFov
+        setFullBodyExceptHead(char, true)
+
+        -- Hitung Walk Bobbing & Sway
+        local speed = Vector3.new(hrp.AssemblyLinearVelocity.X, 0, hrp.AssemblyLinearVelocity.Z).Magnitude
+        local isMoving = speed > 1 and hum.FloorMaterial ~= Enum.Material.Air
+
+        if isMoving then
+            bobTimer = bobTimer + dt * (speed * 0.65)
+        else
+            bobTimer = bobTimer + dt * 1.5
+        end
+
+        local bobX = isMoving and math.cos(bobTimer) * 0.04 or 0
+        local bobY = isMoving and math.abs(math.sin(bobTimer)) * 0.04 or math.sin(bobTimer) * 0.008
+
+        local currentLook = Camera.CFrame.LookVector
+        local deltaLook = currentLook - lastCamLook
+        lastCamLook = currentLook
+        swayOffset = swayOffset:Lerp(Vector3.new(-deltaLook.X * 0.35, -deltaLook.Y * 0.35, 0), math.clamp(dt * 12, 0, 1))
+
+        -- Offset maju -0.65 agar saat menunduk badan & kaki terlihat jelas tanpa menembus dada
+        hum.CameraOffset = Vector3.new(bobX + swayOffset.X, bobY + swayOffset.Y, -0.65)
+
+        -- Dynamic Crosshair Spread
+        local spread = 5 + math.clamp(speed * 0.45, 0, 10)
+        if hum.FloorMaterial == Enum.Material.Air then
+            spread = spread + 5
+        end
+        TopLine.Position = UDim2.new(0.5, -1, 0.5, -spread - 7)
+        BotLine.Position = UDim2.new(0.5, -1, 0.5, spread)
+        LeftLine.Position = UDim2.new(0.5, -spread - 7, 0.5, -1)
+        RightLine.Position = UDim2.new(0.5, spread, 0.5, -1)
+    end)
+end
+
+FPSBtn.MouseButton1Click:Connect(function()
+    if fpsEnabled then disableFPS() else enableFPS() end
+end)
+
+MinBtn.MouseButton1Click:Connect(function()
+    isMinimized = not isMinimized
+    MainFrame.Size = isMinimized and UDim2.new(0, 215, 0, 30) or UDim2.new(0, 215, 0, 125)
+    MinBtn.Text = isMinimized and "+" or "-"
+end)
+
+MinusBtn.MouseButton1Click:Connect(function()
+    targetFov = math.max(60, targetFov - 5)
+    FovLabel.Text = "FOV: " .. targetFov
+end)
+
+PlusBtn.MouseButton1Click:Connect(function()
+    targetFov = math.min(120, targetFov + 5)
+    FovLabel.Text = "FOV: " .. targetFov
+end)
+
+CloseBtn.MouseButton1Click:Connect(function()
+    disableFPS()
+    ScreenGui:Destroy()
+end)
